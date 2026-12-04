@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AegisGrid Emergency Operations Dashboard</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Main landmark and semantic controls ensure WCAG 2.1.1 full keyboard operability -->
+  <main aria-label="AegisGrid Incident Operations">
+    <h1>AegisGrid Telemetry &amp; Alert Console</h1>
+
+    <!-- Form triggers incident creation via Enter key or submit button -->
+    <form id="alert-form">
+      <div>
+        <label for="incident-id">Incident ID</label>
+        <input id="incident-id" type="text" required />
+      </div>
+
+      <div>
+        <label for="incident-severity">Severity</label>
+        <select id="incident-severity">
+          <option value="critical">Critical</option>
+          <option value="normal">Normal</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="incident-message">Sensor Message</label>
+        <input id="incident-message" type="text" required />
+      </div>
+
+      <button type="submit">Trigger Incident Alert</button>
+      <button type="button" id="destroy-widget-btn">Destroy Widget</button>
+    </form>
+
+    <!-- ARIA live region dynamically broadcasts critical alerts and resolved statuses (WCAG 4.1.3) -->
+    <div id="alert-status" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Flat tabular container where IncidentWidget mounts XSS-safe alert rows -->
+    <section id="incident-feed" aria-label="Active Incidents"></section>
+  </main>
+
+  <!-- ES module bootstrapper wiring AlertStateModel and IncidentWidget together -->
+  <script type="module">
+    import { AlertStateModel } from "./AlertStateModel.js";
+    import { IncidentWidget } from "./IncidentWidget.js";
+
+    const model = new AlertStateModel();
+    const feedEl = document.getElementById("incident-feed");
+    const statusEl = document.getElementById("alert-status");
+    const widget = new IncidentWidget(model, feedEl, statusEl);
+
+    // Intercept form submission to route inputs through the decoupled domain model
+    const form = document.getElementById("alert-form");
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const idInput = document.getElementById("incident-id");
+      const sevInput = document.getElementById("incident-severity");
+      const msgInput = document.getElementById("incident-message");
+
+      try {
+        model.triggerAlert(idInput.value, sevInput.value, msgInput.value);
+        idInput.value = "";
+        msgInput.value = "";
+      } catch (err) {
+        widget.announce(err.message, true);
+      }
+    });
+
+    // Single-use teardown trigger to verify memory-safe widget cleanup
+    document.getElementById("destroy-widget-btn").addEventListener(
+      "click",
+      () => widget.destroy(),
+      { once: true }
+    );
+  </script>
+</body>
+</html>

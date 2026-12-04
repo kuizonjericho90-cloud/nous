@@ -1,0 +1,243 @@
+/* Base reset and industrial console tokens — zero shadows, gradients, or rounded cards */
+:root {
+  --bg-page: #f4f4f1;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eaeae5;
+  --ink-primary: #141413;
+  --ink-muted: #52524c;
+  --border-hairline: #c9c9c2;
+  --border-strong: #141413;
+  --critical-ink: #991b1b;
+  --critical-bg: #fef2f2;
+  --critical-bar: #b91c1c;
+  --status-ink: #1e3a5f;
+  --status-bg: #eff6ff;
+  --status-bar: #1d4ed8;
+  --focus-ring: #005fcc;
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* Full-width flat console frame bounded by crisp 1px borders instead of floating boxes */
+main {
+  max-width: 1080px;
+  margin: 1.5rem auto;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+}
+
+/* Utilitarian console header bar */
+h1 {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background-color: var(--ink-primary);
+  color: var(--bg-surface);
+}
+
+/* Inline horizontal dispatch toolbar (stacks cleanly on small screens) */
+#alert-form {
+  display: grid;
+  grid-template-columns: 150px 130px 1fr auto auto;
+  gap: 0.75rem;
+  align-items: end;
+  padding: 1rem;
+  background-color: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+#alert-form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+/* Flat inputs with sharp corners */
+input,
+select,
+button {
+  height: 36px;
+  padding: 0 0.65rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+}
+
+input {
+  font-family: var(--font-mono);
+}
+
+/* High-contrast utilitarian buttons */
+button {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+button[type="submit"] {
+  background-color: var(--ink-primary);
+  color: var(--bg-surface);
+}
+
+button[type="submit"]:hover {
+  background-color: #2f2f2c;
+}
+
+#destroy-widget-btn {
+  border-color: var(--critical-bar);
+  color: var(--critical-ink);
+}
+
+#destroy-widget-btn:hover {
+  background-color: var(--critical-bg);
+}
+
+/* WCAG 2.1.1 / 2.4.7 unmistakable keyboard focus indicator */
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ARIA live region rendered as a flat full-width status strip (hidden when empty) */
+#alert-status {
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--border-hairline);
+  border-left: 4px solid var(--status-bar);
+  background-color: var(--status-bg);
+  color: var(--status-ink);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+#alert-status:empty {
+  display: none;
+}
+
+#alert-status[role="alert"] {
+  border-left-color: var(--critical-bar);
+  background-color: var(--critical-bg);
+  color: var(--critical-ink);
+  font-weight: 700;
+}
+
+/* Flat tabular log ledger — zero card gaps or floating wrappers */
+#incident-feed {
+  display: block;
+  min-height: 160px;
+}
+
+#incident-feed:empty::before {
+  content: "NO ACTIVE INCIDENTS IN QUEUE";
+  display: block;
+  padding: 2rem 1rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+/* Each incident renders as a flat horizontal log row separated by 1px hairlines */
+#incident-feed > article {
+  display: grid;
+  grid-template-columns: 200px 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--border-hairline);
+  border-left: 4px solid var(--ink-muted);
+  background-color: var(--bg-surface);
+}
+
+#incident-feed > article:nth-child(even) {
+  background-color: #fafaf8;
+}
+
+#incident-feed > article[data-severity="critical"] {
+  border-left-color: var(--critical-bar);
+  background-color: var(--critical-bg);
+}
+
+#incident-feed > article > strong {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+#incident-feed > article[data-severity="critical"] > strong {
+  color: var(--critical-ink);
+}
+
+#incident-feed > article > span {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  word-break: break-word;
+}
+
+#incident-feed > article > button {
+  height: 30px;
+  padding: 0 0.6rem;
+  font-size: 0.72rem;
+  border-color: var(--border-hairline);
+}
+
+#incident-feed > article > button:hover {
+  border-color: var(--border-strong);
+  background-color: var(--bg-subtle);
+}
+
+/* Mobile breakpoint for narrow screens */
+@media (max-width: 768px) {
+  main {
+    margin: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+
+  #alert-form {
+    grid-template-columns: 1fr;
+  }
+
+  #incident-feed > article {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+
+  #incident-feed > article > button {
+    justify-self: start;
+  }
+}
